@@ -5,8 +5,8 @@ that is not distributed. These reruns rebuild that folder from public sources an
 pipeline unchanged on Linux, then compare every archived figure-source table in
 `reproduce/figures/data/` with the rerun outputs.
 
-All three are **reconstructed-input reruns**, not exact reproductions: five inputs differ from
-the historical copy (see "Remaining input gaps").
+Runs 1–3 are **reconstructed-input reruns**: five inputs differ from the historical copy. Run 4 adds
+the historical CSD 6.01 sheets, so only the private inventory file differs (see "Remaining input gaps").
 
 ## How to repeat
 
@@ -31,6 +31,7 @@ copy of the run's `tables/` and `source_data/`, which writes the main-figure pan
 | 1 | 503 (no `clean_data.csv`) | yes | 24 h 34 min |
 | 2 | 504 | yes | about 24 h |
 | 3 | 504 | no | 16 h 36 min |
+| 4 | 508 (CSD 6.01 sheets from the authors) | no | 34 h 19 min |
 
 All 13 pipeline stages completed in each run, and all 31 key outputs recorded in
 `provenance/historical_pipeline_state_summary.json` were produced.
@@ -63,6 +64,46 @@ historical Windows build and Linux.
 the per-endpoint mean and SD of SI Table S6 over repeats (to 1e-15 on the archived tables), and the
 comparison rebuilds it that way.
 
+## Result of run 4 (30 archived tables)
+
+Run 4 used the same code, settings and data root as run 3, with the four CSD MOF Collection sheets
+replaced by the historical CSD 6.01 copies obtained from the authors (sizes, row counts and column
+statistics equal SI Tables S1–S3). Only `PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt` was missing.
+All 13 of 13 stages completed.
+
+| Status | Tables |
+|---|---:|
+| IDENTICAL | 23 |
+| CLOSE | 2 |
+| DIFFERENT | 2 |
+| BLOCKED | 3 |
+
+- **IDENTICAL:** Figure_1_framework, Figure_2a_resource_summary, Figure_2b_modality_presence, Figure_2c_missingness_composition, Figure_2d_readiness_scores, Figure_3a_domain_evidence_observability, Figure_3b_validation_observability_regimes, Figure_3c_charge_status, Figure_3d_representative_rule_cards, Figure_4a_claim_readiness_map, Figure_4b_claim_risk_matrix, Figure_5ab_selected_endpoint_cases, Figure_5c_descriptor_family_comparison, Figure_5d_ranking_percentile, Figure_6a_decision_rules, Figure_6b_reporting_checklist, Figure_6c_use_case_recommendations, SI_headline_endpoint_repeated_summary, publication_figure_style_sheet, SI_Table_S15_representative_rule_cards, SI_Table_S2_complete_column_level_profile, SI_Table_S3_join_accounting, SI_Table_S8_trust_flags_by_metal.
+- **CLOSE:** SI_Table_S1_complete_file_level_profile, SI_Table_S6_complete_model_results.
+- **DIFFERENT:** Figure_4c_score_weight_sensitivity, Figure_4c_score_sensitivity.
+- **BLOCKED:** SI_Table_S0_inventory_resource_role_format_summary, SI_Table_S0b_inventory_folder_summary, SI_Table_S0c_inventory_example_files.
+
+| Table | Status | Comparison |
+|---|---|---|
+| Figure_4c_score_weight_sensitivity | DIFFERENT | 30 of 35 values; rows 7 → 7 |
+| Figure_4c_score_sensitivity | DIFFERENT | 30 of 35 values; rows 7 → 7 |
+| SI_Table_S0_inventory_resource_role_format_summary | BLOCKED: needs PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt (private) | — |
+| SI_Table_S0b_inventory_folder_summary | BLOCKED: needs PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt (private) | — |
+| SI_Table_S0c_inventory_example_files | BLOCKED: needs PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt (private) | — |
+| SI_Table_S1_complete_file_level_profile | CLOSE | 16,256 of 16,256 values; rows 509 → 508 |
+| SI_Table_S6_complete_model_results | CLOSE | 59,957 of 60,000 values; rows 3000 → 3000 |
+
+Every table that does not depend on the private inventory file reproduces exactly, except 43 of
+60,000 values in SI Table S6. Those are top-$k$ recovery values for HistGradientBoosting on random
+splits that differ by one or two structures, identically in reruns 2, 3 and 4, which is consistent
+with floating-point differences between the historical Windows build and Linux. The two Figure 4c
+tables differ only through the "Other/unknown" resource, whose score includes the missing inventory
+file; the small shifts in the mean ranks of ARC-MOF and CoRE MOF 2025 follow from it, because ranks
+are relative. SI Table S1 lacks only that file's row, and SI Tables S0, S0b and S0c cannot be built
+without it.
+
+Per-table differences: `reproducibility/diffs/` in the run folder (not committed).
+
 ## Install-folder effect (reviewer comment R1.2)
 
 `row_flags()` marks a file as an ionic context if its **absolute path** contains `ion`, `charged`,
@@ -84,7 +125,5 @@ The behaviour is pinned by `tests/test_historical_known_issues.py::test_R1_2_*`;
 
 | File | Status |
 |---|---|
-| CSD MOF Collection `Framework details.csv`, `Frameworks with hydrogen added.csv`, `Charged frameworks.csv`, `Suspect chemistry frameworks.csv` | Public copies are a newer CSD release than the historical 6.01 copy |
-| `PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt` | Private inventory of the original archive |
-
-With the historical copies of these five files, the remaining tables are expected to match.
+| CSD MOF Collection `Framework details.csv`, `Frameworks with hydrogen added.csv`, `Charged frameworks.csv`, `Suspect chemistry frameworks.csv` | Runs 1–3: public copies are a newer CSD release. Run 4: historical 6.01 copies from the authors (not redistributed; CC BY-NC-SA 4.0) |
+| `PROJECT_DATA_ARCHIVE_STRUCTURE_AND_CONTENTS.txt` | Private inventory of the original archive; still missing. Needed for SI Tables S0, S0b, S0c and one S1 row |
