@@ -15,6 +15,7 @@ Work for the major revision lives here. The historical baseline is **frozen**:
 | `logs/U0_feasibility.md` | U0 handoff: environment, reproducibility and missing-input report |
 | `logs/live_definitions.md` | Which copy of each redefined function in `src/` actually runs |
 | `reproducibility/README.md` | Reconstructed-input reruns and their comparison with the archived tables |
+| `VALIDATION_PLAN.md` | Proposed sequence of validation experiments (inputs, outputs, acceptance) |
 
 Planned (per the master plan, created when work starts): `target_context/`,
 `chemistry_validation/`, `joins/`, `benchmarks/`, `example/`, `figures/`, `response/`.
@@ -40,6 +41,7 @@ python reproduce/figures/run_figures.py --allow-font-fallback
 | `tests/test_revision_fixes.py` | Corrected helpers behave as specified |
 | `tests/test_fetch_historical_inputs.py` | Input rebuild script: manifest, pinned sources, file placement, safe extraction |
 | `tests/test_compare_reproducibility.py` | Rerun comparison: path normalisation, row alignment, tolerances, derived tables |
+| `tests/test_build_data_manifest.py` | Data manifest: per-file and per-source rows, unresolved files |
 
 ## Handoff rule
 
