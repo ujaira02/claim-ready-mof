@@ -16,9 +16,12 @@ Work for the major revision lives here. The historical baseline is **frozen**:
 | `logs/live_definitions.md` | Which copy of each redefined function in `src/` actually runs |
 | `reproducibility/README.md` | Reconstructed-input reruns and their comparison with the archived tables |
 | `VALIDATION_PLAN.md` | Proposed sequence of validation experiments (inputs, outputs, acceptance) |
+| `scripts/v2_file_audit.py` | V2: classification of every input file under the historical, root-relative and corrected path rules |
+| `scripts/corrected_runner.py` | Runs the frozen pipeline with path-independent classification rules, without editing `src/` |
+| `audits/` | Outputs of the validation experiments (V2 onwards) |
 
 Planned (per the master plan, created when work starts): `target_context/`,
-`chemistry_validation/`, `joins/`, `benchmarks/`, `example/`, `figures/`, `response/`.
+`joins/`, `benchmarks/`, `example/`, `figures/`, `response/`.
 
 ## Run the checks
 
@@ -42,6 +45,8 @@ python reproduce/figures/run_figures.py --allow-font-fallback
 | `tests/test_fetch_historical_inputs.py` | Input rebuild script: manifest, pinned sources, file placement, safe extraction |
 | `tests/test_compare_reproducibility.py` | Rerun comparison: path normalisation, row alignment, tolerances, derived tables |
 | `tests/test_build_data_manifest.py` | Data manifest: per-file and per-source rows, unresolved files |
+| `tests/test_path_rules.py` | Root-relative and corrected file-classification rules do not depend on the install folder |
+| `tests/test_corrected_runner.py` | The corrected runner changes the live rules in memory and leaves `src/` unchanged |
 
 ## Handoff rule
 
