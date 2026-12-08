@@ -94,15 +94,37 @@ All 13 of 13 stages completed.
 | SI_Table_S6_complete_model_results | CLOSE | 59,957 of 60,000 values; rows 3000 → 3000 |
 
 Every table that does not depend on the private inventory file reproduces exactly, except 43 of
-60,000 values in SI Table S6. Those are top-$k$ recovery values for HistGradientBoosting on random
-splits that differ by one or two structures, identically in reruns 2, 3 and 4, which is consistent
-with floating-point differences between the historical Windows build and Linux. The two Figure 4c
+60,000 values in SI Table S6. Those are ranking metrics (top-$k$ recovery and NDCG) for
+HistGradientBoosting that differ by one or two structures, identically in reruns 2, 3 and 4. The V8
+check below rules out thread count and package versions as the cause. The two Figure 4c
 tables differ only through the "Other/unknown" resource, whose score includes the missing inventory
 file; the small shifts in the mean ranks of ARC-MOF and CoRE MOF 2025 follow from it, because ranks
 are relative. SI Table S1 lacks only that file's row, and SI Tables S0, S0b and S0c cannot be built
 without it.
 
-Per-table differences: `reproducibility/diffs/` in the run folder (not committed).
+Per-table summaries, value-level differences and logs: `rerun3/` and `rerun4/` in this folder.
+
+## V8: determinism and thread count (`v8_omp4/`)
+
+A full rerun on the rerun-4 inputs and settings with `OMP_NUM_THREADS=4` instead of 1
+(1 d 15 h 32 min) reproduces rerun 4 exactly in all 27 compared tables, including all 60,000 SI
+Table S6 values (`v8_omp4/REPORT_vs_run4.md`). Compared with the archive it gives the same result as
+rerun 4: 23 IDENTICAL, 2 CLOSE, 2 DIFFERENT, 3 BLOCKED (`v8_omp4/REPORT_vs_archive.md`).
+
+The pipeline is therefore deterministic on this platform, and the 43 S6 values are a stable
+difference from the archive. All 43 are HistGradientBoosting ranking metrics: NDCG at 10 % (25),
+top-10 % recovery (14) and top-5 % recovery (4); 41 on random and 2 on descriptor-grouped splits; all
+on ARC-MOF adsorption tasks. Median relative difference 0.36 %, maximum 22 %. RMSE, MAE, R² and
+Spearman agree exactly. The archive (`provenance/historical_run_environment.json`,
+`environment/requirements-historical-pinned.txt`) and the reruns (`*/pip_freeze.txt`) use the same
+NumPy 2.4.6, pandas 3.0.3, scikit-learn 1.9.0 and SciPy 1.17.1.
+
+Working hypothesis (to test): `topk()` and `ndcg()` in the frozen pipeline select the top k with
+`np.argsort`, whose order among equal values is not fixed, and HistGradientBoosting predicts identical
+values for many structures, so which tied structures fall inside the top k can differ between
+platforms. Spearman uses tie-averaged ranks and is unaffected, which matches the pattern. A
+tie-sensitivity check (refit the affected models, count ties at the top-k boundary and recompute the
+metrics under different tie orders) will confirm or reject this; it also feeds V4.
 
 ## Install-folder effect (reviewer comment R1.2)
 

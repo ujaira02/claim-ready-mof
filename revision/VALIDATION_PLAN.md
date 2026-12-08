@@ -30,3 +30,17 @@ parallel once V0 is agreed. V7 combines the accepted fixes into the revised resu
   dependence for the corrected rule only).
 - Grouped holdouts by metal, topology or family (R2.4) need metadata that the historical inputs do not
   carry; they are left out until Natalia and Shayan define the groups.
+
+## Status, 8 December 2026
+
+| ID | Status | Result |
+|---|---|---|
+| V0 | Superseded by V1 | Rerun 4 proposed as the reference in place of rerun 3 |
+| V1 | Done except the inventory file | Rerun 4: 23 identical, 2 close, 2 different, 3 blocked; every difference attributed (`reproducibility/README.md`) |
+| V2 | Done (file and table level) | 163 files change ionic context; all 19 chemistry tables identical; chemical check to agree (`audits/`) |
+| V3 to V6 | Not started | Need the definitions listed in `handoff/README.md` |
+| V7 | Not started | Follows V3 to V6 |
+| V8 | Done | Deterministic; thread count has no effect; 43 S6 values remain, tie-order hypothesis to test |
+
+V8 found no run-to-run spread, so the tolerance for calling a V2 to V7 change real is exact agreement
+with the reference run on the same platform.
